@@ -497,7 +497,8 @@ I18N = {
         "cookie_note": "* Cookies are stored only on this PC and are never sent elsewhere. A cookie file is preferred when both are set.",
         "help_title": "VSVD Help",
         "help_intro": "This app uses yt-dlp and ffmpeg.\nInstall the programs below before first use.",
-        "help_login_title": "YouTube login (cookies) — bot checks & age restriction",        "help_login_body": "• Cookie login is required for YouTube bot checks or age-restricted videos.\n• The app never asks for your password. It only uses a session already logged in on your browser.\n\n[Method 1] Browser cookies (recommended)\n  1) Sign in to YouTube in Chrome, Edge, Firefox, etc.\n  2) Fully quit that browser (no process left running).\n  3) On the Download tab, choose the same browser under Browser cookies.\n  4) Try format selection or download again.\n\n[Method 2] Cookie file (cookies.txt)\n  1) Export a Netscape-format cookies.txt with a browser extension.\n  2) On the Download tab, use Browse to select that file.\n\n[Notes]\n  • Use only your own account cookies.\n  • Cookies stay in local settings and are not uploaded.\n  • Use Clear login to remove saved cookie settings.\n  • Public videos work without login.",
+        "help_login_title": "YouTube login (cookies) — bot checks & age restriction",
+        "help_login_body": "• Cookie login is required for YouTube bot checks or age-restricted videos.\n• The app never asks for your password. It only uses a session already logged in on your browser.\n\n[Method 1] Browser cookies (recommended)\n  1) Sign in to YouTube in Chrome, Edge, Firefox, etc.\n  2) Fully quit that browser (no process left running).\n  3) On the Download tab, choose the same browser under Browser cookies.\n  4) Try format selection or download again.\n\n[Method 2] Cookie file (cookies.txt)\n  1) Export a Netscape-format cookies.txt with a browser extension.\n  2) On the Download tab, use Browse to select that file.\n\n[Notes]\n  • Use only your own account cookies.\n  • Cookies stay in local settings and are not uploaded.\n  • Use Clear login to remove saved cookie settings.\n  • Public videos work without login.",
         "help_py_title": "1. Install Python (required)",
         "help_py_body": "• Windows does not include Python by default.\n• Python is required for one-click yt-dlp install.\n• Check Add python.exe to PATH during setup.",
         "help_btn_py": "Open Python download page",
@@ -996,7 +997,8 @@ class VideoDownloaderApp:
             ]:
                 w = getattr(self, attr, None)
                 if w is not None:
-                    try:                        w.config(text=self.t(key))
+                    try:
+                        w.config(text=self.t(key))
                     except Exception:
                         pass
             if hasattr(self, "ytdlp_status_label"):
@@ -1495,7 +1497,8 @@ class VideoDownloaderApp:
                 if percent:
                     pct_txt = percent
                 elif total:
-                    try:                        pct_txt = f"{(pval / total * 100):.1f}%"
+                    try:
+                        pct_txt = f"{(pval / total * 100):.1f}%"
                     except Exception:
                         pct_txt = "—"
                 else:
@@ -1994,7 +1997,8 @@ class VideoDownloaderApp:
         browser = (self.cookie_browser.get() or "").strip() if hasattr(self, "cookie_browser") else ""
         if cfile and os.path.isfile(cfile):
             return f"쿠키 파일: {os.path.basename(cfile)}"
-        if browser:            return f"브라우저 쿠키: {browser}"
+        if browser:
+            return f"브라우저 쿠키: {browser}"
         return "로그인 안 됨 (공개 영상만)"
 
     def _apply_cookie_opts(self, opts: dict) -> dict:
@@ -2493,7 +2497,8 @@ class VideoDownloaderApp:
         self.history_tree.column("channel", width=120, minwidth=80)
         self.history_tree.column("url", width=220, minwidth=100)
 
-        scrollbar = ttk.Scrollbar(tree_frame, orient="vertical", command=self.history_tree.yview)        self.history_tree.configure(yscrollcommand=scrollbar.set)
+        scrollbar = ttk.Scrollbar(tree_frame, orient="vertical", command=self.history_tree.yview)
+        self.history_tree.configure(yscrollcommand=scrollbar.set)
         self.history_tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
 
@@ -2992,7 +2997,8 @@ class VideoDownloaderApp:
             self.save_history()
             self.refresh_history_tree()
             self.status_var.set(f"기록 가져오기 완료: {added}개 항목")
-            messagebox.showinfo(                "완료",
+            messagebox.showinfo(
+                "완료",
                 f"{added}개 항목을 가져왔습니다.\n"
                 "목록에서 선택 후 [포맷 선택 후 다운로드] 또는 더블클릭으로 다시 받을 수 있습니다."
             )
@@ -3491,7 +3497,8 @@ class VideoDownloaderApp:
             variable=dlg_desc_var,
         ).pack(side="left")
 
-        channel_name = (            info.get("channel")
+        channel_name = (
+            info.get("channel")
             or info.get("uploader")
             or info.get("channel_id")
             or info.get("uploader_id")
@@ -3990,7 +3997,8 @@ class VideoDownloaderApp:
             cmd_list = self.install_cmds.get(key) or DEFAULT_INSTALL_CMDS.get(key, [])
             var = tk.StringVar(value=join_command(cmd_list))
             self._cmd_vars[key] = var
-            ent = ttk.Entry(row, textvariable=var)            ent.pack(side="left", fill="x", expand=True, padx=6)
+            ent = ttk.Entry(row, textvariable=var)
+            ent.pack(side="left", fill="x", expand=True, padx=6)
             self._cmd_entries[key] = ent
             ttk.Button(row, text="기본값", command=lambda k=key: self._reset_install_cmd(k)).pack(side="left")
 
@@ -4495,6 +4503,7 @@ class VideoDownloaderApp:
                 self._gallery_proc = process
                 if self.cancel_flag.is_set():  # 시작 직전에 누른 취소
                     process.terminate()
+
                 for line in process.stdout:
                     if self.cancel_flag.is_set():
                         process.terminate()
