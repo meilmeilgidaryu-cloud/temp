@@ -45,6 +45,7 @@ jobs:
             --windows-console-mode=disable ^
             --enable-plugin=tk-inter ^
             --msvc=latest ^
+            --jobs=2 ^
             --assume-yes-for-downloads ^
             --output-dir=build ^
             --output-filename=VSVD.exe ^
