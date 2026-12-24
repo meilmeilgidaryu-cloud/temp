@@ -1,0 +1,78 @@
+name: Build Windows EXE with Nuitka
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "vsvd_downloader_v0_7.py"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows x64 GUI EXE
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/build-windows.yml
+
+      - name: Install Nuitka and runtime packages
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade nuitka ordered-set zstandard
+          python -m pip install "yt-dlp[default]" gallery-dl Pillow
+
+      - name: Check Python source syntax
+        run: python -m py_compile vsvd_downloader_v0_7.py
+
+      - name: Compile one-file Windows GUI executable
+        shell: cmd
+        run: |
+          python -m nuitka ^
+            --mode=onefile ^
+            --windows-console-mode=disable ^
+            --enable-plugin=tk-inter ^
+            --msvc=latest ^
+            --output-dir=build ^
+            --output-filename=VSVD.exe ^
+            --include-package=yt_dlp ^
+            --include-package=gallery_dl ^
+            --include-package=PIL ^
+            --include-package-data=yt_dlp ^
+            --include-package-data=gallery_dl ^
+            --include-package-data=PIL ^
+            vsvd_downloader_v0_7.py
+
+      - name: Verify executable and GUI subsystem
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "build/VSVD.exe"
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          $peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
+          if ($peOffset -le 0 -or $peOffset + 90 -ge $bytes.Length) { throw "Invalid PE header." }
+          $subsystemOffset = $peOffset + 4 + 20 + 68
+          $subsystem = [BitConverter]::ToUInt16($bytes, $subsystemOffset)
+          if ($subsystem -ne 2) {
+            throw "Expected Windows GUI subsystem (2), found subsystem $subsystem."
+          }
+          Get-Item $exe | Select-Object FullName, Length
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VSVD-Windows-x64
+          path: build/VSVD.exe
+          if-no-files-found: error
+          retention-days: 30
