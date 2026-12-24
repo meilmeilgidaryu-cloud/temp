@@ -27,12 +27,17 @@ jobs:
           cache: pip
           cache-dependency-path: .github/workflows/build-windows.yml
 
-      - name: Install Nuitka and runtime packages
+      - name: Install Nuitka compiler
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           python -m pip install --upgrade nuitka ordered-set zstandard
-          python -m pip install "yt-dlp[default]" gallery-dl Pillow
+
+      - name: Install runtime packages beside the EXE
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "build/packages" | Out-Null
+          python -m pip install --upgrade --target "build/packages" "yt-dlp[default]" gallery-dl Pillow
 
       - name: Check Python source syntax
         run: python -m py_compile vsvd_downloader_v0_7.py
@@ -49,12 +54,9 @@ jobs:
             --assume-yes-for-downloads ^
             --output-dir=build ^
             --output-filename=VSVD.exe ^
-            --include-package=yt_dlp ^
-            --include-package=gallery_dl ^
-            --include-package=PIL ^
-            --include-package-data=yt_dlp ^
-            --include-package-data=gallery_dl ^
-            --include-package-data=PIL ^
+            --nofollow-import-to=yt_dlp,yt_dlp.* ^
+            --nofollow-import-to=gallery_dl,gallery_dl.* ^
+            --nofollow-import-to=PIL,PIL.* ^
             vsvd_downloader_v0_7.py
 
       - name: Verify executable and GUI subsystem
@@ -75,6 +77,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: VSVD-Windows-x64
-          path: build/VSVD.exe
+          path: |
+            build/VSVD.exe
+            build/packages/**
           if-no-files-found: error
           retention-days: 30
